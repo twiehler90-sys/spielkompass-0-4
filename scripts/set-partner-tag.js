@@ -31,15 +31,33 @@ function main() {
     console.log('Verwendung:');
     console.log('  node scripts/set-partner-tag.js --amazon deinname-21');
     console.log('  node scripts/set-partner-tag.js --awin 1234567');
+    console.log('  node scripts/set-partner-tag.js --preview false  (Suchmaschinen-Sperre aufheben)');
     console.log('  node scripts/set-partner-tag.js --name "Max Mustermann" --street "Musterstraße 1" --city "12345 Berlin" --email "hallo@beispiel.de"');
     console.log('\nAktuelle Konfiguration:');
     console.log(`  Amazon PartnerNet Tag: ${config.amazonPartnerTag || '(noch nicht gesetzt)'}`);
     console.log(`  Awin Publisher ID:     ${config.awinPublisherId || '(noch nicht gesetzt)'}`);
+    console.log(`  Vorschau-Modus:        ${config.previewMode ? 'AN (noindex, für Google gesperrt)' : 'AUS (öffentlich indexierbar)'}`);
     console.log(`  Impressum Name:        ${config.legal?.name || '(offen)'}`);
     return;
   }
 
   let changed = false;
+
+  if (typeof args.preview === 'string') {
+    const val = args.preview.trim().toLowerCase();
+    if (val === 'true' || val === '1' || val === 'on') {
+      config.previewMode = true;
+      changed = true;
+      console.log('OK: previewMode aktiviert (noindex, nofollow + Disallow: /).');
+    } else if (val === 'false' || val === '0' || val === 'off') {
+      config.previewMode = false;
+      changed = true;
+      console.log('OK: previewMode deaktiviert (Seite darf von Suchmaschinen indexiert werden).');
+    } else {
+      console.error('Fehler: --preview erwartet true oder false.');
+      process.exit(1);
+    }
+  }
 
   if (typeof args.amazon === 'string') {
     const tag = args.amazon.trim();

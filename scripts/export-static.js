@@ -73,6 +73,17 @@ function writeFile(relPath, content) {
 
 function main() {
   const baseUrlArg = (process.argv[2] || '').trim().replace(/\/+$/, '');
+  const basePathArg = (process.argv[3] || '').trim().replace(/\/+$/, '');
+  const normalizedBasePath = basePathArg && !basePathArg.startsWith('/') ? `/${basePathArg}` : basePathArg;
+  let originReplace = '';
+  if (baseUrlArg) {
+    try {
+      originReplace = new URL(baseUrlArg).origin;
+    } catch {
+      originReplace = baseUrlArg;
+    }
+  }
+
   const config = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'affiliate-config.json'), 'utf8'));
   const products = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'products.json'), 'utf8'));
   const seoData = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'seo-pages.json'), 'utf8'));
@@ -82,7 +93,7 @@ function main() {
 
   const child = spawn(process.execPath, ['server.js'], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(PORT) },
+    env: { ...process.env, PORT: String(PORT), BASE_PATH: normalizedBasePath },
     stdio: ['ignore', 'pipe', 'pipe']
   });
 
@@ -110,8 +121,8 @@ function main() {
 
       for (const page of pages) {
         let content = await fetchRoute(page.route);
-        if (baseUrlArg) {
-          content = content.replaceAll(`http://127.0.0.1:${PORT}`, baseUrlArg);
+        if (originReplace) {
+          content = content.replaceAll(`http://127.0.0.1:${PORT}`, originReplace);
         }
         writeFile(page.out, content);
       }
@@ -122,7 +133,7 @@ function main() {
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="robots" content="noindex, nofollow" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta http-equiv="refresh" content="0; url=${esc(target)}" />
   <title>Weiterleitung zu Amazon…</title>
   <script>window.location.replace(${JSON.stringify(target)});</script>
@@ -135,9 +146,31 @@ function main() {
         writeFile(`go/${product.id}/index.html`, redirectHtml);
       }
 
+      const homeTarget = `${normalizedBasePath}/`;
+      writeFile('.nojekyll', '');
+      writeFile(
+        '404.html',
+        `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="refresh" content="0; url=${esc(homeTarget)}" />
+  <title>Seite nicht gefunden – SpielKompass 0–4</title>
+  <script>window.location.replace(${JSON.stringify(homeTarget)});</script>
+</head>
+<body>
+  <p>Weiterleitung zur <a href="${esc(homeTarget)}">Startseite</a>…</p>
+</body>
+</html>
+`
+      );
+
       clearTimeout(timeout);
       child.kill('SIGTERM');
-      console.log(`Fertig: Statischer Export geschrieben nach ${DIST_DIR} (${pages.length} Seiten + ${products.length} Affiliate-Redirects).`);
+      console.log(
+        `Fertig: Statischer Export geschrieben nach ${DIST_DIR} (${pages.length} Seiten + ${products.length} Affiliate-Redirects, BASE_PATH="${normalizedBasePath || '/'}", previewMode=${Boolean(config.previewMode)}).`
+      );
     } catch (err) {
       clearTimeout(timeout);
       child.kill('SIGTERM');

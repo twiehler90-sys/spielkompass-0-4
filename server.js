@@ -6,6 +6,16 @@ const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
+const RAW_BASE_PATH = (process.env.BASE_PATH || '').trim().replace(/\/+$/, '');
+const BASE_PATH = RAW_BASE_PATH && !RAW_BASE_PATH.startsWith('/') ? `/${RAW_BASE_PATH}` : RAW_BASE_PATH;
+
+function withBase(routePath) {
+  if (!routePath || /^https?:\/\//i.test(routePath)) return routePath;
+  if (routePath.startsWith('#')) return routePath;
+  const normalized = routePath.startsWith('/') ? routePath : `/${routePath}`;
+  return `${BASE_PATH}${normalized}`;
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -75,7 +85,7 @@ function getBaseUrl(req) {
   const forwardedProto = getHeader(req, 'x-forwarded-proto');
   const proto = forwardedProto ? forwardedProto.split(',')[0].trim() : 'http';
   const host = getHeader(req, 'x-forwarded-host') || getHeader(req, 'host') || 'localhost:8080';
-  return `${proto}://${host}`;
+  return `${proto}://${host}${BASE_PATH}`;
 }
 
 function sendBuffer(req, res, contentType, buf, statusCode = 200, extraHeaders = {}) {
@@ -174,10 +184,11 @@ function renderPropertyPills(item) {
 
 function renderProductCard(item) {
   const priceText = formatPriceRange(item);
+  const goHref = BASE_PATH ? `${BASE_PATH}/go/${encodeURIComponent(item.id)}/` : `/go/${encodeURIComponent(item.id)}`;
   return `
   <article class="product-card" data-product-id="${esc(item.id)}">
     <div class="product-card__media">
-      <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" width="640" height="480" />
+      <img src="${esc(withBase(item.image))}" alt="${esc(item.title)}" loading="lazy" width="640" height="480" />
       <span class="product-card__badge">${esc(item.categoryBadge)}</span>
       <span class="product-card__age">${esc(item.ageLabel)}</span>
     </div>
@@ -196,7 +207,7 @@ function renderProductCard(item) {
       </div>
       <div class="product-card__actions">
         <a
-          href="/go/${encodeURIComponent(item.id)}"
+          href="${esc(goHref)}"
           class="btn btn--primary"
           target="_blank"
           rel="sponsored nofollow noopener"
@@ -227,10 +238,15 @@ function renderHeader(seoPages, activePath, config) {
     { href: '/geschenke/holz-montessori', label: 'Holz & Montessori' }
   ];
 
+  const previewBanner = config.previewMode
+    ? `<div class="preview-banner" role="status">Vorschau-Modus: Diese Seite ist noch im Aufbau und für Suchmaschinen gesperrt (noindex).</div>`
+    : '';
+
   return `
+  ${previewBanner}
   <header class="site-header">
     <div class="container site-header__inner">
-      <a href="/" class="brand" aria-label="${esc(config.siteName)} Startseite">
+      <a href="${esc(withBase('/'))}" class="brand" aria-label="${esc(config.siteName)} Startseite">
         <span class="brand__mark" aria-hidden="true"></span>
         <span class="brand__text">${esc(config.siteName)}</span>
       </a>
@@ -238,7 +254,7 @@ function renderHeader(seoPages, activePath, config) {
         ${navLinks
           .map(
             (link) =>
-              `<a href="${link.href}" class="site-nav__link${activePath === link.href ? ' is-active' : ''}">${esc(link.label)}</a>`
+              `<a href="${esc(withBase(link.href))}" class="site-nav__link${activePath === link.href ? ' is-active' : ''}">${esc(link.label)}</a>`
           )
           .join('')}
       </nav>
@@ -253,11 +269,11 @@ function renderHeader(seoPages, activePath, config) {
       </div>
     </div>
     <div class="mobile-nav js-mobile-nav" hidden>
-      <a href="/">Geschenkefinder (Alle)</a>
+      <a href="${esc(withBase('/'))}">Geschenkefinder (Alle)</a>
       ${seoPages
-        .map((p) => `<a href="/geschenke/${esc(p.slug)}">${esc(p.navLabel)}</a>`)
+        .map((p) => `<a href="${esc(withBase(`/geschenke/${p.slug}`))}">${esc(p.navLabel)}</a>`)
         .join('')}
-      <a href="/wunschzettel">Familien-Wunschzettel</a>
+      <a href="${esc(withBase('/wunschzettel'))}">Familien-Wunschzettel</a>
     </div>
   </header>`;
 }
@@ -277,17 +293,17 @@ function renderFooter(seoPages, config) {
         <h4>Ratgeber &amp; Anlässe</h4>
         <ul class="footer-links">
           ${seoPages
-            .map((p) => `<li><a href="/geschenke/${esc(p.slug)}">${esc(p.navLabel)}</a></li>`)
+            .map((p) => `<li><a href="${esc(withBase(`/geschenke/${p.slug}`))}">${esc(p.navLabel)}</a></li>`)
             .join('')}
         </ul>
       </div>
       <div>
         <h4>Praktisches &amp; Rechtliches</h4>
         <ul class="footer-links">
-          <li><a href="/#finder">Interaktiver Geschenkefinder</a></li>
-          <li><a href="/wunschzettel">Familien-Wunschzettel teilen</a></li>
-          <li><a href="/impressum">Impressum</a></li>
-          <li><a href="/datenschutz">Datenschutz</a></li>
+          <li><a href="${esc(withBase('/'))}#finder">Interaktiver Geschenkefinder</a></li>
+          <li><a href="${esc(withBase('/wunschzettel'))}">Familien-Wunschzettel teilen</a></li>
+          <li><a href="${esc(withBase('/impressum'))}">Impressum</a></li>
+          <li><a href="${esc(withBase('/datenschutz'))}">Datenschutz</a></li>
         </ul>
       </div>
     </div>
@@ -319,8 +335,8 @@ function renderFooter(seoPages, config) {
       <div class="wishlist-drawer__list js-wishlist-items"></div>
       <div class="wishlist-drawer__actions">
         <button type="button" class="btn btn--primary btn--full js-copy-wishlist-link">Wunschzettel-Link kopieren</button>
-        <a href="/wunschzettel" class="btn btn--secondary btn--full js-whatsapp-wishlist" target="_blank" rel="noopener">Per WhatsApp teilen</a>
-        <a href="/wunschzettel" class="btn btn--ghost btn--full js-open-wishlist-page">Als eigene Seite ansehen</a>
+        <a href="${esc(withBase('/wunschzettel'))}" class="btn btn--secondary btn--full js-whatsapp-wishlist" target="_blank" rel="noopener">Per WhatsApp teilen</a>
+        <a href="${esc(withBase('/wunschzettel'))}" class="btn btn--ghost btn--full js-open-wishlist-page">Als eigene Seite ansehen</a>
         <button type="button" class="text-link js-clear-wishlist">Liste leeren</button>
       </div>
       <p class="wishlist-feedback js-wishlist-feedback" role="status" aria-live="polite"></p>
@@ -344,15 +360,15 @@ function renderDocument({
     .map((entry) => `<script type="application/ld+json">${JSON.stringify(entry).replace(/</g, '\\u003c')}</script>`)
     .join('\n  ');
 
-  const bootstrapScript = bootstrapData
-    ? `<script id="catalog-bootstrap" type="application/json">${JSON.stringify(bootstrapData).replace(/</g, '\\u003c')}</script>`
-    : '';
+  const finalBootstrap = bootstrapData ? { ...bootstrapData, basePath: BASE_PATH } : { basePath: BASE_PATH };
+  const bootstrapScript = `<script id="catalog-bootstrap" type="application/json">${JSON.stringify(finalBootstrap).replace(/</g, '\\u003c')}</script>`;
+  const robotsMeta = config.previewMode ? '\n  <meta name="robots" content="noindex, nofollow, noarchive" />' : '';
 
   return `<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />${robotsMeta}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />
@@ -370,7 +386,7 @@ function renderDocument({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="${esc(withBase('/styles.css'))}" />
   ${schemaScripts}
 </head>
 <body>
@@ -380,7 +396,7 @@ function renderDocument({
   </main>
   ${renderFooter(seoPages, config)}
   ${bootstrapScript}
-  <script src="/app.js" defer></script>
+  <script src="${esc(withBase('/app.js'))}" defer></script>
 </body>
 </html>`;
 }
@@ -603,19 +619,19 @@ function handleHome(req, res, searchParams) {
         </p>
         <div class="hero__cta-row">
           <a href="#finder" class="btn btn--primary btn--lg">Zum Geschenkefinder</a>
-          <a href="/geschenke/auto-reise" class="btn btn--secondary btn--lg">Reisespielzeug fürs Auto</a>
+          <a href="${esc(withBase('/geschenke/auto-reise'))}" class="btn btn--secondary btn--lg">Reisespielzeug fürs Auto</a>
         </div>
         <div class="hero__quick-links" aria-label="Beliebte Altersstufen">
           <span>Schnellwahl:</span>
-          <a href="/geschenke/1-jahr">1 Jahr</a>
-          <a href="/geschenke/18-monate">18 Monate</a>
-          <a href="/geschenke/2-jahre">2 Jahre</a>
-          <a href="/geschenke/3-jahre">3 Jahre</a>
-          <a href="/geschenke/ohne-geraeusche">Ohne Gedudel</a>
+          <a href="${esc(withBase('/geschenke/1-jahr'))}">1 Jahr</a>
+          <a href="${esc(withBase('/geschenke/18-monate'))}">18 Monate</a>
+          <a href="${esc(withBase('/geschenke/2-jahre'))}">2 Jahre</a>
+          <a href="${esc(withBase('/geschenke/3-jahre'))}">3 Jahre</a>
+          <a href="${esc(withBase('/geschenke/ohne-geraeusche'))}">Ohne Gedudel</a>
         </div>
       </div>
       <div class="hero__media">
-        <img src="/images/hero-wooden-toys.jpg" alt="Natürliches Holzspielzeug auf heller Leinenmatte im Sonnenlicht" width="1280" height="720" />
+        <img src="${esc(withBase('/images/hero-wooden-toys.jpg'))}" alt="Natürliches Holzspielzeug auf heller Leinenmatte im Sonnenlicht" width="1280" height="720" />
       </div>
     </div>
   </section>
@@ -630,9 +646,9 @@ function handleHome(req, res, searchParams) {
         ${featuredGuides
           .map(
             (g) => `
-        <a href="${g.href}" class="guide-card">
+        <a href="${esc(withBase(g.href))}" class="guide-card">
           <div class="guide-card__media">
-            <img src="${g.image}" alt="${esc(g.title)}" loading="lazy" width="640" height="480" />
+            <img src="${esc(withBase(g.image))}" alt="${esc(g.title)}" loading="lazy" width="640" height="480" />
           </div>
           <div class="guide-card__body">
             <h3>${esc(g.title)}</h3>
@@ -689,7 +705,7 @@ function handleSeoPage(req, res, slug) {
   const seoData = loadSeoData();
   const page = seoData.pages.find((p) => p.slug === slug);
   if (!page) {
-    return sendRedirect(res, '/', 302);
+    return sendRedirect(res, withBase('/'), 302);
   }
 
   const baseUrl = getBaseUrl(req);
@@ -740,7 +756,7 @@ function handleSeoPage(req, res, slug) {
     <div class="container page-hero__grid">
       <div>
         <nav class="breadcrumb" aria-label="Pfadnavigation">
-          <a href="/">Startseite</a> <span>/</span> <span>${esc(page.navLabel)}</span>
+          <a href="${esc(withBase('/'))}">Startseite</a> <span>/</span> <span>${esc(page.navLabel)}</span>
         </nav>
         <h1>${esc(page.h1)}</h1>
         <p class="hero__lead">${esc(page.lead)}</p>
@@ -750,7 +766,7 @@ function handleSeoPage(req, res, slug) {
         </div>
       </div>
       <div class="page-hero__media">
-        <img src="${esc(page.heroImage)}" alt="${esc(page.h1)}" width="800" height="600" />
+        <img src="${esc(withBase(page.heroImage))}" alt="${esc(page.h1)}" width="800" height="600" />
       </div>
     </div>
   </section>
@@ -791,7 +807,7 @@ function handleSeoPage(req, res, slug) {
       <h2>Weitere Ratgeber entdecken</h2>
       <div class="pill-nav">
         ${otherGuides
-          .map((g) => `<a href="/geschenke/${esc(g.slug)}" class="pill-nav__item">${esc(g.navLabel)}</a>`)
+          .map((g) => `<a href="${esc(withBase(`/geschenke/${g.slug}`))}" class="pill-nav__item">${esc(g.navLabel)}</a>`)
           .join('')}
       </div>
     </div>
@@ -837,10 +853,10 @@ function handleWishlist(req, res, searchParams) {
   <section class="page-hero page-hero--narrow">
     <div class="container">
       <nav class="breadcrumb" aria-label="Pfadnavigation">
-        <a href="/">Startseite</a> <span>/</span> <span>Wunschzettel</span>
+        <a href="${esc(withBase('/'))}">Startseite</a> <span>/</span> <span>Wunschzettel</span>
       </nav>
-      <h1>${esc(heading)}</h1>
-      <p class="hero__lead">
+      <h1 class="js-wishlist-page-title">${esc(heading)}</h1>
+      <p class="hero__lead js-wishlist-page-lead">
         ${
           selectedProducts.length > 0
             ? `Hier sind ${selectedProducts.length} sorgfältig ausgesuchte Geschenkideen. Einfach direkt ansehen* oder gemeinsam in der Familie absprechen.`
@@ -848,27 +864,22 @@ function handleWishlist(req, res, searchParams) {
         }
       </p>
       <div class="hero__cta-row">
-        <a href="/#finder" class="btn btn--primary">Weitere Ideen entdecken</a>
-        ${
-          selectedProducts.length > 0
-            ? '<button type="button" class="btn btn--secondary js-copy-current-url">Diesen Link kopieren</button>'
-            : ''
-        }
+        <a href="${esc(withBase('/'))}#finder" class="btn btn--primary">Weitere Ideen entdecken</a>
+        <button type="button" class="btn btn--secondary js-copy-current-url"${selectedProducts.length > 0 ? '' : ' hidden'}>Diesen Link kopieren</button>
       </div>
     </div>
   </section>
 
   <section class="finder-section">
     <div class="container">
-      ${
-        selectedProducts.length > 0
-          ? `<div class="product-grid">${selectedProducts.map((item) => renderProductCard(item)).join('')}</div>`
-          : `<div class="empty-state">
-              <h3>Noch keine Favoriten im Link</h3>
-              <p>Stöbere durch die Empfehlungen für 0–4 Jahre und klicke bei jedem Favoriten auf „+ Merken“.</p>
-              <a href="/" class="btn btn--primary">Zum Geschenkefinder</a>
-            </div>`
-      }
+      <div class="product-grid js-wishlist-page-grid"${selectedProducts.length > 0 ? '' : ' hidden'}>
+        ${selectedProducts.map((item) => renderProductCard(item)).join('')}
+      </div>
+      <div class="empty-state js-wishlist-page-empty"${selectedProducts.length > 0 ? ' hidden' : ''}>
+        <h3>Noch keine Favoriten im Link</h3>
+        <p>Stöbere durch die Empfehlungen für 0–4 Jahre und klicke bei jedem Favoriten auf „+ Merken“.</p>
+        <a href="${esc(withBase('/'))}" class="btn btn--primary">Zum Geschenkefinder</a>
+      </div>
       <p class="legal-note">*Hinweis: Bei den mit Sternchen (*) markierten Links handelt es sich um Affiliate-Links. Beim Kauf über diesen Link entsteht dir kein Aufpreis.</p>
     </div>
   </section>`;
@@ -902,7 +913,7 @@ function handleImpressum(req, res) {
   const bodyHtml = `
   <section class="legal-section">
     <div class="container legal-card">
-      <nav class="breadcrumb"><a href="/">Startseite</a> <span>/</span> <span>Impressum</span></nav>
+      <nav class="breadcrumb"><a href="${esc(withBase('/'))}">Startseite</a> <span>/</span> <span>Impressum</span></nav>
       <h1>Impressum</h1>
       <div class="setup-notice">
         <strong>Vorlage vor dem offiziellen Start ausfüllen:</strong> Ersetze die Platzhalter in <code>data/affiliate-config.json</code> mit deinen echten Kontaktdaten, bevor du die Website öffentlich bewirbst oder Einnahmen erzielst.
@@ -963,7 +974,7 @@ function handleDatenschutz(req, res) {
   const bodyHtml = `
   <section class="legal-section">
     <div class="container legal-card">
-      <nav class="breadcrumb"><a href="/">Startseite</a> <span>/</span> <span>Datenschutz</span></nav>
+      <nav class="breadcrumb"><a href="${esc(withBase('/'))}">Startseite</a> <span>/</span> <span>Datenschutz</span></nav>
       <h1>Datenschutzerklärung</h1>
       <div class="setup-notice">
         <strong>Vorlage:</strong> Prüfe diese Datenschutzerklärung vor dem öffentlichen Start und passe sie ggf. an dein späteres Hosting, deine Domain und eingebundene Partnerprogramme (z. B. Amazon PartnerNet, Awin) an. Dies stellt keine Rechtsberatung dar.
@@ -1044,8 +1055,11 @@ ${urls
 }
 
 function handleRobots(req, res) {
+  const config = loadConfig();
   const baseUrl = getBaseUrl(req);
-  const txt = `User-agent: *\nAllow: /\nDisallow: /go/\nSitemap: ${baseUrl}/sitemap.xml\n`;
+  const txt = config.previewMode
+    ? `User-agent: *\nDisallow: /\n`
+    : `User-agent: *\nAllow: /\nDisallow: ${withBase('/go/')}\nSitemap: ${baseUrl}/sitemap.xml\n`;
   return sendBuffer(req, res, 'text/plain; charset=utf-8', Buffer.from(txt, 'utf8'));
 }
 
@@ -1054,7 +1068,7 @@ function handleOutbound(res, productId) {
   const config = loadConfig();
   const product = products.find((p) => p.id === productId);
   if (!product) {
-    return sendRedirect(res, '/', 302);
+    return sendRedirect(res, withBase('/'), 302);
   }
   const targetUrl = buildAmazonUrl(product, config);
   return sendRedirect(res, targetUrl, 302, {
@@ -1066,7 +1080,10 @@ function handleOutbound(res, productId) {
 const server = http.createServer((req, res) => {
   try {
     const parsedUrl = new URL(req.url || '/', 'http://localhost');
-    const pathname = parsedUrl.pathname.replace(/\/+$/, '') || '/';
+    let pathname = parsedUrl.pathname.replace(/\/+$/, '') || '/';
+    if (BASE_PATH && (pathname === BASE_PATH || pathname.startsWith(BASE_PATH + '/'))) {
+      pathname = pathname.slice(BASE_PATH.length) || '/';
+    }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1117,7 +1134,7 @@ const server = http.createServer((req, res) => {
       return handleRobots(req, res);
     }
 
-    return sendRedirect(res, '/', 302);
+    return sendRedirect(res, withBase('/'), 302);
   } catch (err) {
     console.error('Request error:', err);
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1128,5 +1145,5 @@ const server = http.createServer((req, res) => {
 const port = Number(process.env.PORT) || 8080;
 const host = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 server.listen(port, host, () => {
-  console.log(`Server running at http://localhost:${port}`);
+  console.log(`Server running at http://localhost:${port}${BASE_PATH}`);
 });

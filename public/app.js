@@ -12,6 +12,7 @@
     }
   }
 
+  const BASE_PATH = (bootstrap && bootstrap.basePath) || '';
   const state = {
     products: (bootstrap && bootstrap.products) || [],
     ageMilestones: (bootstrap && bootstrap.ageMilestones) || {},
@@ -101,10 +102,12 @@
   function renderCard(item) {
     const saved = state.wishlist.includes(item.id);
     const price = `ca. ${item.priceMin}–${item.priceMax} €`;
+    const imgSrc = `${BASE_PATH}${item.image}`;
+    const goHref = BASE_PATH ? `${BASE_PATH}/go/${encodeURIComponent(item.id)}/` : `/go/${encodeURIComponent(item.id)}`;
     return `
     <article class="product-card" data-product-id="${esc(item.id)}">
       <div class="product-card__media">
-        <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" width="640" height="480" />
+        <img src="${esc(imgSrc)}" alt="${esc(item.title)}" loading="lazy" width="640" height="480" />
         <span class="product-card__badge">${esc(item.categoryBadge)}</span>
         <span class="product-card__age">${esc(item.ageLabel)}</span>
       </div>
@@ -121,7 +124,7 @@
         </div>
         <div class="product-card__actions">
           <a
-            href="/go/${encodeURIComponent(item.id)}"
+            href="${esc(goHref)}"
             class="btn btn--primary"
             target="_blank"
             rel="sponsored nofollow noopener"
@@ -194,7 +197,8 @@
   }
 
   function buildShareableWishlistUrl() {
-    const url = new URL('/wunschzettel', window.location.origin);
+    const wishlistPath = BASE_PATH ? `${BASE_PATH}/wunschzettel/` : '/wunschzettel';
+    const url = new URL(wishlistPath, window.location.origin);
     if (state.wishlist.length > 0) {
       url.searchParams.set('items', state.wishlist.join(','));
     }
@@ -459,6 +463,44 @@
     }
   }
 
+  function hydrateWishlistPage() {
+    const pageGrid = document.querySelector('.js-wishlist-page-grid');
+    if (!pageGrid || !state.products.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const rawItems = params.get('items') || '';
+    const childName = (params.get('name') || '').trim().slice(0, 40);
+    if (!rawItems && !childName) return;
+
+    const ids = rawItems
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const selected = state.products.filter((p) => ids.includes(p.id));
+    const titleEl = document.querySelector('.js-wishlist-page-title');
+    const leadEl = document.querySelector('.js-wishlist-page-lead');
+    const emptyEl = document.querySelector('.js-wishlist-page-empty');
+    const copyBtn = document.querySelector('.js-copy-current-url');
+
+    if (titleEl) {
+      titleEl.textContent = childName ? `Wunschzettel: ${childName}` : 'Unser Familien-Wunschzettel';
+    }
+    if (selected.length > 0) {
+      pageGrid.innerHTML = selected.map(renderCard).join('');
+      pageGrid.hidden = false;
+      if (emptyEl) emptyEl.hidden = true;
+      if (copyBtn) copyBtn.hidden = false;
+      if (leadEl) {
+        leadEl.textContent = `Hier sind ${selected.length} sorgfältig ausgesuchte Geschenkideen. Einfach direkt ansehen* oder gemeinsam in der Familie absprechen.`;
+      }
+    } else {
+      pageGrid.innerHTML = '';
+      pageGrid.hidden = true;
+      if (emptyEl) emptyEl.hidden = false;
+      if (copyBtn) copyBtn.hidden = true;
+    }
+  }
+
+  hydrateWishlistPage();
   wireEvents();
   updateWishlistUI();
 })();
