@@ -1,0 +1,16 @@
+{
+  "name": "spielkompass-0-4",
+  "version": "1.0.0",
+  "description": "Interaktiver Spielzeug- und Geschenkefinder (0–4 Jahre) mit Programmatic-SEO-Ratgebern, teilbarem Familien-Wunschzettel und sauberem Affiliate-System.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "set-tag": "node scripts/set-partner-tag.js",
+    "generate-pins": "node scripts/generate-pinterest-pins.js",
+    "export-static": "node scripts/export-static.js"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

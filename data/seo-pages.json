@@ -1,0 +1,251 @@
+{
+  "ageMilestones": {
+    "all": {
+      "label": "Alle Altersstufen (0–4 Jahre)",
+      "title": "Gute Spielsachen wachsen mit dem Kind",
+      "text": "Die besten Empfehlungen für Babys und Kleinkinder überfordern nicht, verzichten auf schrilles Dauerblinken und lassen Raum für eigene Spielideen. Wähle einfach das passende Alter oder Budget aus."
+    },
+    "0-6": {
+      "label": "0–6 Monate",
+      "title": "Sehen, Fühlen & erste Greifversuche",
+      "text": "Wenige, ruhige Reize genügen völlig: starke Kontraste, weiche Naturstoffe und ein aufgeräumter Blick unter dem Spielbogen unterstützen das Ankommen in der Welt."
+    },
+    "6-12": {
+      "label": "6–12 Monate",
+      "title": "Bewegung, Ursache & Wirkung",
+      "text": "Jetzt wird gedreht, gerobbt, getestet und fallengelassen. Holzringe, Objektpermanenz-Boxen und sichere Klettermöglichkeiten treffen genau den Entdeckerdrang."
+    },
+    "12-18": {
+      "label": "12–18 Monate",
+      "title": "Erste Schritte & selbstständiges Handeln",
+      "text": "Schieben, Einräumen, Stapeln und erste Bewegungs-Abenteuer stehen hoch im Kurs. Spielzeug mit offenem Ende verhindert schnellen Frust."
+    },
+    "18-24": {
+      "label": "18–24 Monate",
+      "title": "Balance, Sprache & erstes Nachahmen",
+      "text": "Alltagsgegenstände werden plötzlich hochspannend – vom Schneideobst bis zum ersten Rutschfahrzeug. Robustes Material zahlt sich jetzt doppelt aus."
+    },
+    "24-36": {
+      "label": "24–36 Monate",
+      "title": "Großes Bauen & erste Geschichten",
+      "text": "Rollenspiele, Züge, Hörspiele und das erste Laufrad begleiten Kinder oft viele Jahre lang. Jetzt lohnen sich hochwertige Dauerbrenner."
+    },
+    "36-48": {
+      "label": "36–48 Monate",
+      "title": "Kreativität, Konstruktion & unterwegs spielen",
+      "text": "Drei- und Vierjährige bauen komplexe Welten, lieben Hörspiele und lassen sich auf Autofahrten wunderbar mit Magnet- und Malspielen begeistern."
+    }
+  },
+  "pages": [
+    {
+      "slug": "1-jahr",
+      "navLabel": "1. Geburtstag",
+      "title": "Sinnvolle Geschenke zum 1. Geburtstag (12 Monate)",
+      "metaTitle": "Sinnvolle Geschenke zum 1. Geburtstag (12 Monate) | SpielKompass 0–4",
+      "metaDescription": "Die besten und langlebigsten Geschenke zum 1. Geburtstag: von Montessori-Holzspielzeug bis Stapelstein – ehrlich geprüft ohne nerviges Geblinke.",
+      "h1": "Sinnvolle Geschenke zum 1. Geburtstag",
+      "lead": "Mit 12 Monaten beginnt die aufregendste Zeit zwischen Krabbeln, ersten Schritten und konzentriertem Stapeln. Diese Auswahl begleitet weit über das erste Jahr hinaus.",
+      "heroImage": "/images/hero-wooden-toys.jpg",
+      "filters": { "age": "12-18" },
+      "guideTitle": "Worauf beim Geschenk zum 1. Geburtstag achten?",
+      "guideParagraphs": [
+        "Einjährige interessieren sich meist mehr für das Öffnen, Ausräumen und Schieben als für komplexe Regelspiele. Deshalb sind sogenannte Open-End-Spielzeuge – also Dinge ohne festes Richtig oder Falsch wie Stapelsteine, Bausteine oder Kletterhilfen – deutlich länger spannend.",
+        "Für Großeltern und Paten lohnt sich oft ein gemeinsames Geschenk (z. B. Pikler-Dreieck oder Stapelstein-Set) statt fünf kleiner Einzelteile, die das Kinderzimmer überfüllen. Bei kleinem Budget unter 25 € treffen eine Objektpermanenz-Box oder ein Filz-Busy-Board genau den Nerv."
+      ],
+      "faqs": [
+        {
+          "q": "Wie viel Geld sollte man zum 1. Geburtstag ausgeben?",
+          "a": "Für Freunde und Bekannte sind 15–25 € völlig üblich. Großeltern und Paten schenken oft zwischen 50 € und 180 € – idealerweise abgestimmt über einen gemeinsamen Wunschzettel."
+        },
+        {
+          "q": "Ist Holzspielzeug immer besser als Kunststoff?",
+          "a": "Holz überzeugt durch Haptik, Gewicht und Langlebigkeit. Sinnvolle Ausnahmen sind ultraleichte, schadstoffgeprüfte Bewegungsspielzeuge wie Stapelsteine oder leise Outdoor-Rutscher."
+        },
+        {
+          "q": "Brauchen Einjährige schon Spielzeug mit Musik und Licht?",
+          "a": "Nein. Kinder lernen mit einem Jahr am meisten durch eigene Aktivität (z. B. Holz auf Holz klopfen oder Kugeln rollen lassen). Dauerblinken überreizt oft schneller, als es fördert."
+        }
+      ]
+    },
+    {
+      "slug": "18-monate",
+      "navLabel": "Ab 18 Monaten",
+      "title": "Spielzeug ab 18 Monaten – Motorik & Entdecken",
+      "metaTitle": "Spielzeug ab 18 Monaten: Sinnvolle Motorik- & Alltagstipps | SpielKompass",
+      "metaDescription": "Welches Spielzeug passt ab 18 Monaten wirklich? Ruhige, langlebige Empfehlungen für Bewegung, erste Rollenspiele und kleine Hände.",
+      "h1": "Spielzeug ab 18 Monaten: Motorik & Entdecken",
+      "lead": "Zwischen anderthalb und zwei Jahren explodieren Bewegungsdrang und Nachahmungstrieb. Diese Spielideen fordern Balance und Fantasie – ohne Elternohren zu stressen.",
+      "heroImage": "/images/cat-motorik.jpg",
+      "filters": { "age": "18-24" },
+      "guideTitle": "Was 18 Monate alte Kinder wirklich fesselt",
+      "guideParagraphs": [
+        "Mit eineinhalb Jahren wollen Kinder alles selbst machen, was sie bei den Großen beobachten: schneiden, einladen, schieben, lenken. Ein gutes Rutschfahrzeug wie der PUKY Wutsch oder erstes Holz-Schneideobst trifft genau diese Phase.",
+        "Gleichzeitig bleibt das Bedürfnis nach Bewegung riesig. Kurze Bahnen aus Stapelsteinen oder ein kleines Kletterdreieck helfen auch an Regentagen dabei, überschüssige Energie sicher abzubauen."
+      ],
+      "faqs": [
+        {
+          "q": "Welches Fahrzeug eignet sich ab 18 Monaten?",
+          "a": "Ein vierrädriges Rutschfahrzeug mit leichter Pendelachse (z. B. PUKY Wutsch) trainiert früh das Gleichgewicht und ist meist sicherer als ein klassisches zweirädriges Laufrad."
+        },
+        {
+          "q": "Ab wann lohnt sich eine erste Holzeisenbahn?",
+          "a": "Viele Kinder ab 18 Monaten schieben begeistert einfache Magnet-Loks über vorgebaute Strecken. Ab 2 bis 3 Jahren bauen sie die Schienen dann komplett selbstständig um."
+        },
+        {
+          "q": "Welche Kleinigkeit passt für unterwegs ab 18 Monaten?",
+          "a": "Ein weiches Filz-Busy-Board mit Schnallen und Reißverschlüssen lässt sich gefahrlos auf den Schoß nehmen und beschäftigt im Auto oder Wartezimmer erstaunlich lange."
+        }
+      ]
+    },
+    {
+      "slug": "2-jahre",
+      "navLabel": "2. Geburtstag",
+      "title": "Geschenke zum 2. Geburtstag – Dauerbrenner ohne Fehlkauf",
+      "metaTitle": "Geschenke zum 2. Geburtstag: Langlebige Favoriten | SpielKompass 0–4",
+      "metaDescription": "Die beliebtesten Geschenke für Zweijährige: Laufrad, Spielküche, Holzeisenbahn & Toniebox ehrlich im Alltag eingeordnet.",
+      "h1": "Geschenke zum 2. Geburtstag: Dauerbrenner",
+      "lead": "Der zweite Geburtstag markiert den Start in echte Langzeit-Lieblinge. Vom ersten Laufrad bis zur Spielküche – hier landen Geschenke nicht nach zwei Wochen in der Ecke.",
+      "heroImage": "/images/cat-rollenspiel.jpg",
+      "filters": { "age": "24-36" },
+      "guideTitle": "Warum sich Qualität ab 2 Jahren besonders rechnet",
+      "guideParagraphs": [
+        "Spielzeuge, die ab dem zweiten Geburtstag einziehen, bleiben oft drei bis fünf Jahre täglich im Einsatz. Ein leichtes 12-Zoll-Laufrad, eine schlichte Holz-Spielküche oder ein erweiterbares Schienen-System begleiten Kindergartenfreunde und Geschwister gleich mit.",
+        "Wer ein kleineres Geschenk unter 25 € sucht, liegt mit einer löschbaren LCD-Maltafel für unterwegs oder erweitertem Holz-Schneideobst nahezu immer richtig."
+      ],
+      "faqs": [
+        {
+          "q": "Laufrad oder Roller zum 2. Geburtstag?",
+          "a": "Ein leichtes Laufrad (unter 3,5 kg) bereitet die Balance direkt auf das spätere Fahrradfahren vor und eignet sich auch für unebene Parkwege deutlich besser."
+        },
+        {
+          "q": "Lohnt sich eine Toniebox schon ab 2 Jahren?",
+          "a": "Viele Kinder ab 2 Jahren lieben kurze Lieder- und Tier-Tonies sehr. Achte am besten auf passende Kinderkopfhörer mit Lautstärkebegrenzung für längere Autofahrten."
+        },
+        {
+          "q": "Wie vermeidet man doppelte Geschenke in der Familie?",
+          "a": "Nutze einfach die Merkliste hier auf der Seite und teile deinen persönlichen Wunschzettel-Link in der Familiengruppe per WhatsApp – ganz ohne Anmeldung."
+        }
+      ]
+    },
+    {
+      "slug": "3-jahre",
+      "navLabel": "Ab 3 Jahren",
+      "title": "Spielzeug ab 3 Jahren – Rollenspiel, Bauen & Bewegung",
+      "metaTitle": "Spielzeug ab 3 Jahren: Kreativ, langlebig & sinnvoll | SpielKompass",
+      "metaDescription": "Tolle Geschenke für 3-jährige Kinder: Magnetbausteine, Holzeisenbahn, Spielküche und clevere Reisespiele ohne Bildschirm.",
+      "h1": "Spielzeug ab 3 Jahren: Kreativ & langlebig",
+      "lead": "Ab drei Jahren entstehen ganze Fantasiewelten: Türme werden architektonisch, Züge bekommen Geschichten und aus einer kleinen Spielküche wird das liebste Café der Wohnung.",
+      "heroImage": "/images/cat-rollenspiel.jpg",
+      "filters": { "age": "36-48" },
+      "guideTitle": "So bleiben Geschenke bis in die Vorschulzeit spannend",
+      "guideParagraphs": [
+        "Magnetische Bauplatten gehören zu den wenigen Anschaffungen, die sowohl ruhige Einzeltage als auch wilde Geschwister-Nachmittage überstehen. Sie ergänzen sich wunderbar mit Holz-Figuren oder Eisenbahnschienen.",
+        "Für längere Urlaube, Zugfahrten oder Restaurantbesuche reichen kompakte Helfer wie ein Magnetspielbuch oder die LCD-Zaubertafel – klein im Rucksack, groß in der Wirkung."
+      ],
+      "faqs": [
+        {
+          "q": "Worauf sollte man bei Magnetbausteinen achten?",
+          "a": "Sicherheit geht vor: Achte auf doppelt vernietete Ecken und fest verschweißte Kanten, damit sich die kleinen Magnete auch nach harten Stürzen nicht lösen können."
+        },
+        {
+          "q": "Sind Stapelsteine mit 3 Jahren noch interessant?",
+          "a": "Ja! Gerade ab 3 Jahren werden die Balancier-Parcours, Rollenspiele (Hocker, Trommel, Kochtopf) und Farbsortier-Ideen erst richtig kreativ."
+        },
+        {
+          "q": "Was schenkt man einem 3-Jährigen unter 25 €?",
+          "a": "Ein gutes Magnetspielbuch für unterwegs, eine LCD-Maltafel oder schönes Holz-Zubehör für die Kinderküche sind bezahlbare Treffer ohne Plastikmüll."
+        }
+      ]
+    },
+    {
+      "slug": "auto-reise",
+      "navLabel": "Auto & Reise",
+      "title": "Ruhiges Reisespielzeug fürs Auto (0–4 Jahre)",
+      "metaTitle": "Ruhiges Reisespielzeug fürs Auto (0–4 Jahre) ohne Bildschirm | SpielKompass",
+      "metaDescription": "Entspannte Autofahrten mit Baby & Kleinkind: Leises, sicheres Reisespielzeug ohne Bildschirm, ohne Kleinteile-Chaos und ohne Batterielärm.",
+      "h1": "Ruhiges Reisespielzeug fürs Auto (0–4 Jahre)",
+      "lead": "Lange Fahrten in den Urlaub oder zu den Großeltern müssen kein Stress sein. Diese bildschirmfreien Begleiter sind leicht, sicher im Kindersitz und retten jede Pause.",
+      "heroImage": "/images/cat-reise.jpg",
+      "filters": { "travel": true },
+      "guideTitle": "3 goldene Regeln für Spielzeug im Kindersitz",
+      "guideParagraphs": [
+        "Sicherheit zuerst: Im Auto gehören keine schweren Holzklötze oder harten Gegenstände lose in Kinderhände. Weiches Filz (Busy-Board), Stoffbücher und leichte Kunststoff-/LCD-Tafeln reduzieren das Verletzungsrisiko bei abruptem Bremsen deutlich.",
+        "Praktisch für die Nerven: Wähle Spielsachen ohne lose Einzelteile, die im Fußraum verschwinden. Eine LCD-Maltafel mit angebundenem Stift oder ein zuklappbares Magnetspielbuch lässt sich mit einem Griff wieder einpacken."
+      ],
+      "faqs": [
+        {
+          "q": "Welches Spielzeug eignet sich fürs Auto ab 1 Jahr?",
+          "a": "Ein weiches Montessori-Busy-Board aus Filz mit Schnallen, Klett und Reißverschlüssen ist leicht, geräuschlos und beschäftigt erstaunlich zuverlässig."
+        },
+        {
+          "q": "Wie vermeidet man Streit und Langeweile ab 2–3 Jahren?",
+          "a": "Wechsle alle 30–45 Minuten ein kleines Teil aus der Tasche durch – etwa LCD-Maltafel, Magnetbuch und zum Abschluss ein Hörspiel auf der Toniebox mit Kopfhörern."
+        },
+        {
+          "q": "Sind Tablets auf langen Autofahrten tabu?",
+          "a": "Das entscheidet jede Familie selbst. Mit guten Offline-Alternativen überbrückt man jedoch den Großteil der Strecke entspannt, und den Augen wird nicht schwindelig."
+        }
+      ]
+    },
+    {
+      "slug": "holz-montessori",
+      "navLabel": "Holz & Montessori",
+      "title": "Montessori- & Holzspielzeug (0–4 Jahre)",
+      "metaTitle": "Montessori- & Holzspielzeug (0–4 Jahre): Natürlich & langlebig | SpielKompass",
+      "metaDescription": "Handverlesene Empfehlungen für Holz- und Montessori-Spielzeug von 0 bis 4 Jahren – zeitlos, ruhig und frei von blinkendem Überfluss.",
+      "h1": "Montessori- & Holzspielzeug (0–4 Jahre)",
+      "lead": "Warmes Buchenholz, ruhige Farben und klare Spielprinzipien: Weniger überfordernde Teile bedeuten oft längere Konzentration und schönere gemeinsame Spielstunden.",
+      "heroImage": "/images/hero-wooden-toys.jpg",
+      "filters": { "natural": true },
+      "guideTitle": "Woran man wirklich gutes Montessori-Spielzeug erkennt",
+      "guideParagraphs": [
+        "Echte Montessori-Materialien konzentrieren sich meist auf genau eine neue Fähigkeit – etwa Greifen, Objektpermanenz, Größenordnung oder Klettern. So können sich Kinder vertiefen, statt von bunten Knöpfen abgelenkt zu werden.",
+        "Qualitäts-Tipp: Achte auf abgerundete Kanten, speichelfeste Farben nach EN 71 und eine Größe der Einzelteile, die auch bei jüngeren Geschwistern sicher ist."
+      ],
+      "faqs": [
+        {
+          "q": "Muss auf jedem guten Holzspielzeug 'Montessori' stehen?",
+          "a": "Nein – der Begriff ist nicht geschützt. Wichtiger als das Etikett sind ein klares, reduziertes Design, sichere Verarbeitung und echte Eigenaktivität für das Kind."
+        },
+        {
+          "q": "Wie pflegt man Holzspielzeug hygienisch?",
+          "a": "Meist reicht ein leicht feuchtes Tuch mit etwas Wasser. Holz sollte nicht im Wasser liegen bleiben oder in die Spülmaschine gegeben werden, damit es nicht reißt."
+        },
+        {
+          "q": "Lohnt sich Holzspielzeug auch für mehrere Kinder?",
+          "a": "Unbedingt. Hochwertiges Buchen- oder Birkenholz übersteht mühelos mehrere Generationen und erzielt später beim Weiterverkauf gute Preise."
+        }
+      ]
+    },
+    {
+      "slug": "ohne-geraeusche",
+      "navLabel": "Ohne Gedudel",
+      "title": "Leises Spielzeug ohne nervige Geräusche (0–4 Jahre)",
+      "metaTitle": "Leises Spielzeug ohne nervige Geräusche (0–4 Jahre) | SpielKompass",
+      "metaDescription": "Endlich Ruhe im Wohnzimmer: Die schönsten batteriefreien Spielzeuge ohne Gedudel und Blinklicht für Babys und Kleinkinder.",
+      "h1": "Leises Spielzeug ohne nervige Geräusche",
+      "lead": "Keine Batterien, kein blinkendes Dauerfeuer, kein ohrenbetäubendes Piepsen. Diese Favoriten schenken Kindern tiefe Konzentration – und Eltern deutlich entspanntere Nachmittage.",
+      "heroImage": "/images/cat-motorik.jpg",
+      "filters": { "quiet": true },
+      "guideTitle": "Warum leises Spielzeug oft besser ankommt",
+      "guideParagraphs": [
+        "Wenn ein Spielzeug auf Knopfdruck von allein singt und blinkt, bleibt das Kind oft passiver Zuschauer. Bei ruhigen Spielideen wie Bausteinen, Kugelbahnen oder Busy-Boards entstehen eigene Laute, Geschichten und Lösungswege.",
+        "Besonders dankbar sind Eltern, wenn solche Geschenke auch in hellhörigen Wohnungen oder spätabends im Wohnzimmer angenehm leise bleiben."
+      ],
+      "faqs": [
+        {
+          "q": "Fehlt Kindern nicht etwas ohne blinkendes Elektronik-Spielzeug?",
+          "a": "Ganz im Gegenteil: Studien und Kita-Erfahrungen zeigen, dass Kinder mit batteriefreiem Material meist länger, ruhiger und fantasievoller spielen."
+        },
+        {
+          "q": "Welche leisen Geschenke eignen sich für Wohnung mit Nachbarn?",
+          "a": "Stapelsteine aus leichtem Schaumstoff, Filz-Busy-Boards, Magnetbausteine auf einem Teppich sowie Holz-Rutschfahrzeuge mit Flüsterreifen sind nahezu unhörbar."
+        },
+        {
+          "q": "Ist eine Kugelbahn aus Holz laut?",
+          "a": "Die sanften Roll- und Klackgeräusche auf Buchenholz sind um ein Vielfaches angenehmer als künstliche Lautsprecher – auf einem Teppich sogar fast flüsterleise."
+        }
+      ]
+    }
+  ]
+}
