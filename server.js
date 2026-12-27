@@ -166,65 +166,74 @@ function filterProducts(products, filters = {}) {
     if (filters.longLasting && !item.longLasting) return false;
     if (filters.q) {
       const term = filters.q.toLowerCase();
-      const haystack = `${item.title} ${item.subtitle} ${item.categoryBadge} ${item.whyKidsLoveIt} ${item.parentRealityCheck}`.toLowerCase();
+      const haystack = `${item.title} ${item.subtitle} ${item.categoryBadge} ${item.materialLabel || ''} ${item.whyKidsLoveIt} ${item.parentRealityCheck}`.toLowerCase();
       if (!haystack.includes(term)) return false;
     }
     return true;
   });
 }
 
-function renderPropertyPills(item) {
-  const pills = [];
-  if (item.quiet) pills.push('<span class="prop-pill">Leise</span>');
-  if (item.naturalMaterial) pills.push('<span class="prop-pill prop-pill--sage">Holz &amp; Natur</span>');
-  if (item.travelFriendly) pills.push('<span class="prop-pill prop-pill--warm">Auto &amp; Reise</span>');
-  if (item.longLasting) pills.push('<span class="prop-pill">3+ Jahre</span>');
-  return pills.join('');
-}
-
 function renderProductCard(item) {
   const priceText = formatPriceRange(item);
   const goHref = BASE_PATH ? `${BASE_PATH}/go/${encodeURIComponent(item.id)}/` : `/go/${encodeURIComponent(item.id)}`;
+  const flags = [];
+  if (item.naturalMaterial) flags.push('<span class="flag-tag flag-tag--sage">Holz / Natur</span>');
+  if (item.travelFriendly) flags.push('<span class="flag-tag flag-tag--warm">Reisetauglich</span>');
+  if (item.longLasting) flags.push('<span class="flag-tag">Lange nutzbar</span>');
+
   return `
   <article class="product-card" data-product-id="${esc(item.id)}">
-    <div class="product-card__media">
-      <img src="${esc(withBase(item.image))}" alt="${esc(item.title)}" loading="lazy" width="640" height="480" />
-      <span class="product-card__badge">${esc(item.categoryBadge)}</span>
+    <div class="product-card__top">
+      <span class="product-card__kicker">${esc(item.categoryBadge)}</span>
       <span class="product-card__age">${esc(item.ageLabel)}</span>
     </div>
-    <div class="product-card__body">
-      <div class="product-card__header">
-        <h3 class="product-card__title">${esc(item.title)}</h3>
-        <span class="product-card__price">${esc(priceText)}</span>
+    <div class="product-card__head">
+      <h3 class="product-card__title">${esc(item.title)}</h3>
+      <span class="product-card__price">${esc(priceText)}</span>
+    </div>
+    <p class="product-card__subtitle">${esc(item.subtitle)}</p>
+
+    <dl class="spec-strip">
+      <div class="spec-strip__cell">
+        <dt>Material</dt>
+        <dd>${esc(item.materialLabel || 'k. A.')}</dd>
       </div>
-      <p class="product-card__subtitle">${esc(item.subtitle)}</p>
-      <div class="product-card__pills">
-        ${renderPropertyPills(item)}
+      <div class="spec-strip__cell">
+        <dt>Geräusch</dt>
+        <dd>${esc(item.noiseLabel || 'Ruhig')}</dd>
       </div>
-      <div class="product-card__notes">
-        <p><strong>Warum Kinder es lieben:</strong> ${esc(item.whyKidsLoveIt)}</p>
-        <p class="parent-check"><strong>Eltern-Check:</strong> ${esc(item.parentRealityCheck)}</p>
+      <div class="spec-strip__cell">
+        <dt>Nutzung</dt>
+        <dd>${esc(item.lifespanLabel || 'ca. 2–3 Jahre')}</dd>
       </div>
-      <div class="product-card__actions">
-        <a
-          href="${esc(goHref)}"
-          class="btn btn--primary"
-          target="_blank"
-          rel="sponsored nofollow noopener"
-          aria-label="${esc(item.title)} bei Amazon ansehen (Affiliate-Link)"
-        >
-          Bei Amazon ansehen*
-        </a>
-        <button
-          type="button"
-          class="btn btn--ghost js-toggle-wishlist"
-          data-id="${esc(item.id)}"
-          data-title="${esc(item.title)}"
-          aria-pressed="false"
-        >
-          + Merken
-        </button>
-      </div>
+    </dl>
+
+    <div class="product-card__notes">
+      <p><strong>Im Alltag:</strong> ${esc(item.whyKidsLoveIt)}</p>
+      <p class="parent-check"><strong>Worauf achten:</strong> ${esc(item.parentRealityCheck)}</p>
+    </div>
+
+    ${flags.length ? `<div class="product-card__flags">${flags.join('')}</div>` : ''}
+
+    <div class="product-card__actions">
+      <a
+        href="${esc(goHref)}"
+        class="btn btn--primary"
+        target="_blank"
+        rel="sponsored nofollow noopener"
+        aria-label="${esc(item.title)} bei Amazon prüfen (Affiliate-Link)"
+      >
+        Bei Amazon prüfen*
+      </a>
+      <button
+        type="button"
+        class="btn btn--ghost js-toggle-wishlist"
+        data-id="${esc(item.id)}"
+        data-title="${esc(item.title)}"
+        aria-pressed="false"
+      >
+        + Merken
+      </button>
     </div>
   </article>`;
 }
@@ -239,7 +248,7 @@ function renderHeader(seoPages, activePath, config) {
   ];
 
   const previewBanner = config.previewMode
-    ? `<div class="preview-banner" role="status">Vorschau-Modus: Diese Seite ist noch im Aufbau und für Suchmaschinen gesperrt (noindex).</div>`
+    ? `<div class="preview-banner" role="status">Entwurfs-Ansicht · Noch nicht öffentlich bei Google gelistet</div>`
     : '';
 
   return `
@@ -247,8 +256,8 @@ function renderHeader(seoPages, activePath, config) {
   <header class="site-header">
     <div class="container site-header__inner">
       <a href="${esc(withBase('/'))}" class="brand" aria-label="${esc(config.siteName)} Startseite">
-        <span class="brand__mark" aria-hidden="true"></span>
-        <span class="brand__text">${esc(config.siteName)}</span>
+        <span class="brand__text">SpielKompass</span>
+        <span class="brand__sub">0–4</span>
       </a>
       <nav class="site-nav" aria-label="Hauptnavigation">
         ${navLinks
@@ -269,11 +278,11 @@ function renderHeader(seoPages, activePath, config) {
       </div>
     </div>
     <div class="mobile-nav js-mobile-nav" hidden>
-      <a href="${esc(withBase('/'))}">Geschenkefinder (Alle)</a>
+      <a href="${esc(withBase('/'))}">Alle Tipps (0–4 Jahre)</a>
       ${seoPages
         .map((p) => `<a href="${esc(withBase(`/geschenke/${p.slug}`))}">${esc(p.navLabel)}</a>`)
         .join('')}
-      <a href="${esc(withBase('/wunschzettel'))}">Familien-Wunschzettel</a>
+      <a href="${esc(withBase('/wunschzettel'))}">Wunschzettel teilen</a>
     </div>
   </header>`;
 }
@@ -284,13 +293,13 @@ function renderFooter(seoPages, config) {
     <div class="container site-footer__grid">
       <div class="footer-brand">
         <div class="brand">
-          <span class="brand__mark" aria-hidden="true"></span>
-          <span class="brand__text">${esc(config.siteName)}</span>
+          <span class="brand__text">SpielKompass</span>
+          <span class="brand__sub">0–4</span>
         </div>
-        <p>Ruhige, durchdachte Spielzeug- und Geschenkideen für Babys und Kleinkinder von 0 bis 48 Monaten – sortiert nach Entwicklung, Budget und echtem Familienalltag.</p>
+        <p>Eine übersichtliche Sammlung an Spiel- und Geschenkideen für Babys und Kleinkinder von 0 bis 48 Monaten. Ohne Batterie-Geblinke, dafür mit ehrlichen Alltagshinweisen.</p>
       </div>
       <div>
-        <h4>Ratgeber &amp; Anlässe</h4>
+        <h4>Altersstufen &amp; Themen</h4>
         <ul class="footer-links">
           ${seoPages
             .map((p) => `<li><a href="${esc(withBase(`/geschenke/${p.slug}`))}">${esc(p.navLabel)}</a></li>`)
@@ -298,10 +307,10 @@ function renderFooter(seoPages, config) {
         </ul>
       </div>
       <div>
-        <h4>Praktisches &amp; Rechtliches</h4>
+        <h4>Seite &amp; Rechtliches</h4>
         <ul class="footer-links">
-          <li><a href="${esc(withBase('/'))}#finder">Interaktiver Geschenkefinder</a></li>
-          <li><a href="${esc(withBase('/wunschzettel'))}">Familien-Wunschzettel teilen</a></li>
+          <li><a href="${esc(withBase('/'))}#finder">Alle 20 Tipps filtern</a></li>
+          <li><a href="${esc(withBase('/wunschzettel'))}">Wunschzettel teilen</a></li>
           <li><a href="${esc(withBase('/impressum'))}">Impressum</a></li>
           <li><a href="${esc(withBase('/datenschutz'))}">Datenschutz</a></li>
         </ul>
@@ -309,12 +318,11 @@ function renderFooter(seoPages, config) {
     </div>
     <div class="container site-footer__disclosure">
       <p>
-        <strong>*Transparenz-Hinweis:</strong> Mit Sternchen (*) gekennzeichnete Links sind Werbe-/Affiliate-Links.
-        Wenn du über einen dieser Links einkaufst, erhalten wir ggf. eine kleine Provision vom jeweiligen Shop –
-        für dich ändert sich der Preis selbstverständlich nicht.
-        Als Amazon-Partner verdienen wir an qualifizierten Verkäufen.
+        <strong>*Hinweis zu Partnerlinks:</strong> Mit Sternchen (*) markierte Links sind Affiliate-Links.
+        Wenn du darüber bestellst, bekommt diese Seite unter Umständen eine kleine Provision vom Shop.
+        Für dich ändert sich am Preis nichts. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.
       </p>
-      <p class="site-footer__copy">© ${new Date().getFullYear()} ${esc(config.siteName)} · Alle Preisangaben sind unverbindliche Richtwerte und können im Shop abweichen.</p>
+      <p class="site-footer__copy">© ${new Date().getFullYear()} ${esc(config.siteName)} · Preisangaben sind grobe Richtwerte und können sich im Shop ändern.</p>
     </div>
   </footer>
 
@@ -323,20 +331,20 @@ function renderFooter(seoPages, config) {
     <div class="wishlist-drawer__panel">
       <div class="wishlist-drawer__head">
         <div>
-          <h3>Familien-Wunschzettel</h3>
-          <p>Ohne Konto – einfach Link erstellen und an Oma, Opa &amp; Paten senden.</p>
+          <h3>Wunschzettel</h3>
+          <p>Ohne Konto. Einfach Link kopieren und in der Familiengruppe teilen.</p>
         </div>
         <button type="button" class="icon-btn js-close-wishlist" aria-label="Schließen">×</button>
       </div>
       <div class="wishlist-drawer__field">
-        <label for="wishlist-child-name">Vorname oder Anlass (optional)</label>
-        <input id="wishlist-child-name" type="text" maxlength="40" placeholder="z. B. Lias 2. Geburtstag" class="input js-wishlist-name" />
+        <label for="wishlist-child-name">Name oder Anlass (optional)</label>
+        <input id="wishlist-child-name" type="text" maxlength="40" placeholder="z. B. Emmas 2. Geburtstag" class="input js-wishlist-name" />
       </div>
       <div class="wishlist-drawer__list js-wishlist-items"></div>
       <div class="wishlist-drawer__actions">
         <button type="button" class="btn btn--primary btn--full js-copy-wishlist-link">Wunschzettel-Link kopieren</button>
         <a href="${esc(withBase('/wunschzettel'))}" class="btn btn--secondary btn--full js-whatsapp-wishlist" target="_blank" rel="noopener">Per WhatsApp teilen</a>
-        <a href="${esc(withBase('/wunschzettel'))}" class="btn btn--ghost btn--full js-open-wishlist-page">Als eigene Seite ansehen</a>
+        <a href="${esc(withBase('/wunschzettel'))}" class="btn btn--ghost btn--full js-open-wishlist-page">Als eigene Seite öffnen</a>
         <button type="button" class="text-link js-clear-wishlist">Liste leeren</button>
       </div>
       <p class="wishlist-feedback js-wishlist-feedback" role="status" aria-live="polite"></p>
@@ -371,6 +379,7 @@ function renderDocument({
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />${robotsMeta}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
+  <link rel="icon" type="image/svg+xml" href="${esc(withBase('/favicon.svg'))}" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />
   <meta property="og:locale" content="de_DE" />
   <meta property="og:type" content="website" />
@@ -440,8 +449,8 @@ function renderFinderSection({ initialFilters, products, ageMilestones, sectionT
   <section id="finder" class="finder-section">
     <div class="container">
       <div class="section-head">
-        <h2>${esc(sectionTitle || 'Finde das passende Geschenk in Sekunden')}</h2>
-        <p>${esc(sectionLead || 'Filtere nach Alter in Monaten, Budget und Alltagseigenschaften – jede Empfehlung mit ehrlichem Eltern-Check.')}</p>
+        <h2>${esc(sectionTitle || 'Alle 20 Tipps filtern')}</h2>
+        <p>${esc(sectionLead || 'Nach Alter, Budget und Alltagseigenschaften sortieren. Zu jedem Produkt gibt es neben den Vorteilen auch den ehrlichen Haken.')}</p>
       </div>
 
       <div class="finder-panel" role="region" aria-label="Filter für Spielzeugempfehlungen">
@@ -490,9 +499,18 @@ function renderFinderSection({ initialFilters, products, ageMilestones, sectionT
                 .join('')}
             </select>
           </div>
+          <div class="finder-group">
+            <label for="filter-sort">Sortierung</label>
+            <select id="filter-sort" class="select js-filter-control">
+              <option value="default">Empfohlene Reihenfolge</option>
+              <option value="price-asc">Preis: günstigste zuerst</option>
+              <option value="price-desc">Preis: teuerste zuerst</option>
+              <option value="age-asc">Alter: jüngste zuerst</option>
+            </select>
+          </div>
           <div class="finder-group finder-group--search">
             <label for="filter-search">Stichwort</label>
-            <input id="filter-search" type="search" class="input js-filter-control" placeholder="z. B. Holz, Laufrad, Kugelbahn..." value="${esc(initialFilters.q || '')}" />
+            <input id="filter-search" type="search" class="input js-filter-control" placeholder="z. B. Buche, Laufrad, Kugel…" value="${esc(initialFilters.q || '')}" />
           </div>
         </div>
 
@@ -500,11 +518,11 @@ function renderFinderSection({ initialFilters, products, ageMilestones, sectionT
           <div class="toggle-list" role="group" aria-label="Eigenschaften">
             <label class="toggle-chip">
               <input type="checkbox" id="filter-quiet" class="js-filter-control"${initialFilters.quiet ? ' checked' : ''} />
-              <span>Leise (ohne Gedudel)</span>
+              <span>Leise</span>
             </label>
             <label class="toggle-chip">
               <input type="checkbox" id="filter-natural" class="js-filter-control"${initialFilters.natural ? ' checked' : ''} />
-              <span>Holz &amp; Naturmaterial</span>
+              <span>Holz / Natur</span>
             </label>
             <label class="toggle-chip">
               <input type="checkbox" id="filter-travel" class="js-filter-control"${initialFilters.travel ? ' checked' : ''} />
@@ -512,10 +530,10 @@ function renderFinderSection({ initialFilters, products, ageMilestones, sectionT
             </label>
             <label class="toggle-chip">
               <input type="checkbox" id="filter-long" class="js-filter-control"${initialFilters.longLasting ? ' checked' : ''} />
-              <span>3+ Jahre nutzbar</span>
+              <span>Lange nutzbar</span>
             </label>
           </div>
-          <button type="button" class="text-link js-reset-filters">Filter zurücksetzen</button>
+          <button type="button" class="text-link js-reset-filters">Alle Filter löschen</button>
         </div>
       </div>
 
@@ -526,7 +544,7 @@ function renderFinderSection({ initialFilters, products, ageMilestones, sectionT
       </div>
 
       <div class="results-meta">
-        <p><strong class="js-results-count">${filtered.length}</strong> kuratierte ${filtered.length === 1 ? 'Empfehlung' : 'Empfehlungen'} · <span class="disclosure-inline">*Affiliate-Links (für dich ohne Aufpreis)</span></p>
+        <p><strong class="js-results-count">${filtered.length}</strong> ${filtered.length === 1 ? 'Tipp' : 'Tipps'} · <span class="disclosure-inline">*Partnerlinks (ohne Aufpreis für dich)</span></p>
       </div>
 
       <div class="product-grid js-product-grid">
@@ -534,9 +552,9 @@ function renderFinderSection({ initialFilters, products, ageMilestones, sectionT
       </div>
 
       <div class="empty-state js-empty-state"${filtered.length === 0 ? '' : ' hidden'}>
-        <h3>Keine exakte Übereinstimmung gefunden</h3>
-        <p>Lockere einen der Filter oder das Budget, um weitere langlebige Empfehlungen zu sehen.</p>
-        <button type="button" class="btn btn--primary js-reset-filters">Alle 20 Empfehlungen zeigen</button>
+        <h3>Mit diesen Filtern bleibt nichts übrig</h3>
+        <p>Setze das Budget oder einen Haken zurück, dann tauchen wieder passende Ideen auf.</p>
+        <button type="button" class="btn btn--primary js-reset-filters">Alle 20 Tipps anzeigen</button>
       </div>
     </div>
   </section>`;
@@ -563,25 +581,25 @@ function handleHome(req, res, searchParams) {
     {
       href: '/geschenke/1-jahr',
       title: '1. Geburtstag (12 Monate)',
-      desc: 'Sinnvolle Geschenke für die ersten Schritte, Stapeln & Staunen.',
-      image: '/images/hero-wooden-toys.jpg'
+      desc: 'Sachen zum Ausprobieren, Schieben und Stapeln, die auch mit zwei noch genutzt werden.',
+      image: '/images/cat-erstes-jahr.jpg'
     },
     {
       href: '/geschenke/auto-reise',
-      title: 'Auto & Reise ohne Bildschirm',
-      desc: 'Leise, sichere Beschäftigung für lange Fahrten, Zug & Restaurant.',
+      title: 'Auto & Reise ohne Tablet',
+      desc: 'Leicht, leise und sicher im Kindersitz für lange Fahrten und Restaurantbesuche.',
       image: '/images/cat-reise.jpg'
     },
     {
       href: '/geschenke/holz-montessori',
       title: 'Holz & Montessori',
-      desc: 'Natürliche Materialien mit offenem Spielwert für ruhige Kinderzimmer.',
+      desc: 'Schlichte Materialien ohne Batterie-Blinken und worauf es beim Kauf wirklich ankommt.',
       image: '/images/cat-motorik.jpg'
     },
     {
       href: '/geschenke/2-jahre',
       title: '2. & 3. Geburtstag',
-      desc: 'Laufrad, Holzeisenbahn & Spielküche – echte Langzeit-Lieblinge.',
+      desc: 'Laufrad, Holzeisenbahn und Spielküche: größere Anschaffungen ehrlich eingeordnet.',
       image: '/images/cat-rollenspiel.jpg'
     }
   ];
@@ -593,12 +611,12 @@ function handleHome(req, res, searchParams) {
       name: config.siteName,
       url: baseUrl,
       inLanguage: 'de-DE',
-      description: 'Interaktiver Spielzeug- und Geschenkefinder für Babys und Kleinkinder von 0 bis 4 Jahren.'
+      description: 'Bodenständiger Spielzeug- und Geschenkefinder für Babys und Kleinkinder von 0 bis 4 Jahren.'
     },
     {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: 'Kuratierte Spielzeugempfehlungen 0–4 Jahre',
+      name: 'Ausgewählte Spielzeug-Tipps 0–4 Jahre',
       numberOfItems: products.length,
       itemListElement: products.slice(0, 10).map((p, idx) => ({
         '@type': 'ListItem',
@@ -613,16 +631,17 @@ function handleHome(req, res, searchParams) {
   <section class="hero">
     <div class="container hero__grid">
       <div class="hero__copy">
-        <h1>Spielzeug finden, das wirklich lange begeistert.</h1>
+        <h1>Gutes Spielzeug von 0&nbsp;bis&nbsp;4, ohne Fehlkäufe.</h1>
         <p class="hero__lead">
-          Handverlesene Spiel- und Geschenkideen von 0 bis 48 Monaten – filterbar nach Alter in Monaten, Budget und Alltagstauglichkeit. Ruhig, langlebig und ehrlich eingeordnet.
+          Zwanzig erprobte Spielideen für die ersten vier Jahre. Sortiert nach Alter in Monaten, Budget und Alltagstauglichkeit, jeweils mit ehrlichem Hinweis, worauf du vor dem Kauf achten solltest.
         </p>
         <div class="hero__cta-row">
-          <a href="#finder" class="btn btn--primary btn--lg">Zum Geschenkefinder</a>
-          <a href="${esc(withBase('/geschenke/auto-reise'))}" class="btn btn--secondary btn--lg">Reisespielzeug fürs Auto</a>
+          <a href="#finder" class="btn btn--primary btn--lg">Alle 20 Tipps filtern</a>
+          <a href="${esc(withBase('/geschenke/auto-reise'))}" class="btn btn--secondary btn--lg">Tipps fürs Auto</a>
         </div>
+        <p class="hero__meta">Stand: Dezember 2026 · 20 ausgewählte Tipps · Keine bezahlten Platzierungen</p>
         <div class="hero__quick-links" aria-label="Beliebte Altersstufen">
-          <span>Schnellwahl:</span>
+          <span>Direkt zu:</span>
           <a href="${esc(withBase('/geschenke/1-jahr'))}">1 Jahr</a>
           <a href="${esc(withBase('/geschenke/18-monate'))}">18 Monate</a>
           <a href="${esc(withBase('/geschenke/2-jahre'))}">2 Jahre</a>
@@ -631,7 +650,7 @@ function handleHome(req, res, searchParams) {
         </div>
       </div>
       <div class="hero__media">
-        <img src="${esc(withBase('/images/hero-wooden-toys.jpg'))}" alt="Natürliches Holzspielzeug auf heller Leinenmatte im Sonnenlicht" width="1280" height="720" />
+        <img src="${esc(withBase('/images/hero-wooden-toys.jpg'))}" alt="Stapelturm aus Buchenholz, Bausteine und Holz-Ziehtier auf einer gewebten Spielmatte" width="1280" height="720" />
       </div>
     </div>
   </section>
@@ -639,8 +658,8 @@ function handleHome(req, res, searchParams) {
   <section class="guides-strip">
     <div class="container">
       <div class="section-head section-head--compact">
-        <h2>Beliebte Themen &amp; Alters-Ratgeber</h2>
-        <p>Direkt zur passenden Auswahl für Geburtstage, Großeltern-Geschenke oder entspannte Autofahrten.</p>
+        <h2>Nach Anlass oder Thema stöbern</h2>
+        <p>Die vier häufigsten Fragen von Eltern, Großeltern und Paten direkt auf einen Blick.</p>
       </div>
       <div class="guides-grid">
         ${featuredGuides
@@ -667,20 +686,46 @@ function handleHome(req, res, searchParams) {
     ageMilestones: seoData.ageMilestones
   })}
 
+  <section class="methodology-section">
+    <div class="container">
+      <div class="section-head section-head--compact">
+        <h2>Wie diese Auswahl entsteht</h2>
+        <p>Ein kurzer Maßstab, warum hier bewusst nur zwanzig Vorschläge stehen.</p>
+      </div>
+      <div class="methodology-grid">
+        <div class="methodology-item">
+          <span class="methodology-num">01</span>
+          <h3>Lieber 20 solide Tipps als 200</h3>
+          <p>Niemand will sich vor dem Geburtstag durch zwölf fast identische Holz-Kugelbahnen klicken. Hier steht pro Kategorie nur das Prinzip, das im Alltag wirklich funktioniert.</p>
+        </div>
+        <div class="methodology-item">
+          <span class="methodology-num">02</span>
+          <h3>Kein Batterie-Geblinke</h3>
+          <p>Bis auf die Toniebox als Hörspiel-Ausnahme kommt kein Tipp hier mit Lautsprecher, Blinklicht oder App-Zwang. Das hält das Wohnzimmer ruhiger und die Batteriekiste leer.</p>
+        </div>
+        <div class="methodology-item">
+          <span class="methodology-num">03</span>
+          <h3>Zu jedem Tipp gehört der Haken</h3>
+          <p>Tonies kosten extra, ein Kletterdreieck braucht Platz, und der PUKY Wutsch passt nur rund ein Jahr. Wenn du das vorher weißt, ärgerst du dich hinterher nicht.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="wishlist-callout">
     <div class="container wishlist-callout__inner">
       <div>
         <h2>Doppelte Geschenke in der Familie vermeiden</h2>
-        <p>Markiere deine Favoriten mit „+ Merken“, erstelle mit einem Klick einen teilbaren Wunschzettel-Link und schicke ihn direkt per WhatsApp an Oma, Opa &amp; Paten – komplett ohne Anmeldung.</p>
+        <p>Leg deine Favoriten mit „+ Merken“ auf die Liste und schick den Link einfach per WhatsApp an Oma, Opa oder Paten. Ganz ohne Benutzerkonto.</p>
       </div>
       <button type="button" class="btn btn--primary btn--lg js-open-wishlist">Wunschzettel öffnen</button>
     </div>
   </section>`;
 
   const html = renderDocument({
-    title: `${config.siteName} – Sinnvolle Geschenke & Spielzeug (0–4 Jahre)`,
+    title: `${config.siteName} – Spielzeug & Geschenke von 0 bis 4 Jahren`,
     description:
-      'Interaktiver Spielzeug- und Geschenkefinder für Babys und Kleinkinder (0–48 Monate). Nach Alter, Budget, Holz/Montessori, leise & Auto-Reise filtern.',
+      'Zwanzig erprobte Spielideen von 0 bis 48 Monaten, sortiert nach Alter, Budget, Holz, Lautstärke und Auto-Reise. Jeweils mit ehrlichem Hinweis, worauf man achten sollte.',
     canonicalUrl: `${baseUrl}/`,
     ogImage: `${baseUrl}/images/hero-wooden-toys.jpg`,
     activePath: '/',
@@ -761,8 +806,8 @@ function handleSeoPage(req, res, slug) {
         <h1>${esc(page.h1)}</h1>
         <p class="hero__lead">${esc(page.lead)}</p>
         <div class="hero__cta-row">
-          <a href="#finder" class="btn btn--primary">Zu den ${matchingProducts.length} Empfehlungen</a>
-          <button type="button" class="btn btn--secondary js-open-wishlist">Wunschzettel ansehen</button>
+          <a href="#finder" class="btn btn--primary">Zu den ${matchingProducts.length} Tipps</a>
+          <button type="button" class="btn btn--secondary js-open-wishlist">Wunschzettel</button>
         </div>
       </div>
       <div class="page-hero__media">
@@ -775,8 +820,8 @@ function handleSeoPage(req, res, slug) {
     initialFilters,
     products,
     ageMilestones: seoData.ageMilestones,
-    sectionTitle: `${page.navLabel}: Unsere Auswahl`,
-    sectionLead: 'Die Filter sind bereits passend voreingestellt – du kannst sie jederzeit anpassen oder Favoriten auf deinen Wunschzettel legen.'
+    sectionTitle: `${page.navLabel}: passende Auswahl`,
+    sectionLead: 'Die Filter sind schon passend gesetzt. Du kannst sie jederzeit ändern oder Favoriten merken.'
   })}
 
   <section class="editorial-section">
@@ -804,7 +849,7 @@ function handleSeoPage(req, res, slug) {
 
   <section class="more-guides">
     <div class="container">
-      <h2>Weitere Ratgeber entdecken</h2>
+      <h2>Weitere Themen</h2>
       <div class="pill-nav">
         ${otherGuides
           .map((g) => `<a href="${esc(withBase(`/geschenke/${g.slug}`))}" class="pill-nav__item">${esc(g.navLabel)}</a>`)
@@ -847,7 +892,7 @@ function handleWishlist(req, res, searchParams) {
     .map((s) => s.trim())
     .filter(Boolean);
   const selectedProducts = products.filter((p) => ids.includes(p.id));
-  const heading = childName ? `Wunschzettel: ${childName}` : 'Unser Familien-Wunschzettel';
+  const heading = childName ? `Wunschzettel: ${childName}` : 'Familien-Wunschzettel';
 
   const bodyHtml = `
   <section class="page-hero page-hero--narrow">
@@ -859,13 +904,13 @@ function handleWishlist(req, res, searchParams) {
       <p class="hero__lead js-wishlist-page-lead">
         ${
           selectedProducts.length > 0
-            ? `Hier sind ${selectedProducts.length} sorgfältig ausgesuchte Geschenkideen. Einfach direkt ansehen* oder gemeinsam in der Familie absprechen.`
-            : 'Dieser Wunschzettel ist noch leer. Wähle im Geschenkefinder einfach mit „+ Merken“ die passenden Favoriten aus und teile den Link mit der Familie.'
+            ? `Hier stehen ${selectedProducts.length} ausgesuchte Ideen. Einfach kurz absprechen, wer was übernimmt.`
+            : 'Dieser Wunschzettel ist noch leer. Klicke in der Übersicht bei deinen Favoriten auf „+ Merken“ und teile dann den Link.'
         }
       </p>
       <div class="hero__cta-row">
-        <a href="${esc(withBase('/'))}#finder" class="btn btn--primary">Weitere Ideen entdecken</a>
-        <button type="button" class="btn btn--secondary js-copy-current-url"${selectedProducts.length > 0 ? '' : ' hidden'}>Diesen Link kopieren</button>
+        <a href="${esc(withBase('/'))}#finder" class="btn btn--primary">Weitere Ideen ansehen</a>
+        <button type="button" class="btn btn--secondary js-copy-current-url"${selectedProducts.length > 0 ? '' : ' hidden'}>Link kopieren</button>
       </div>
     </div>
   </section>
@@ -877,16 +922,16 @@ function handleWishlist(req, res, searchParams) {
       </div>
       <div class="empty-state js-wishlist-page-empty"${selectedProducts.length > 0 ? ' hidden' : ''}>
         <h3>Noch keine Favoriten im Link</h3>
-        <p>Stöbere durch die Empfehlungen für 0–4 Jahre und klicke bei jedem Favoriten auf „+ Merken“.</p>
-        <a href="${esc(withBase('/'))}" class="btn btn--primary">Zum Geschenkefinder</a>
+        <p>Such dir einfach in der Übersicht 2 bis 4 Sachen aus, dann erscheint hier eine fertige Liste für die Familie.</p>
+        <a href="${esc(withBase('/'))}" class="btn btn--primary">Zur Übersicht</a>
       </div>
-      <p class="legal-note">*Hinweis: Bei den mit Sternchen (*) markierten Links handelt es sich um Affiliate-Links. Beim Kauf über diesen Link entsteht dir kein Aufpreis.</p>
+      <p class="legal-note">*Hinweis: Mit Sternchen (*) markierte Links sind Affiliate-Links. Beim Kauf über diesen Link entsteht dir kein Aufpreis.</p>
     </div>
   </section>`;
 
   const html = renderDocument({
     title: `${heading} | ${config.siteName}`,
-    description: 'Geteilter Familien-Wunschzettel mit sinnvollen Spielzeug- und Geschenkideen (0–4 Jahre).',
+    description: 'Geteilter Familien-Wunschzettel mit Spielzeug- und Geschenkideen (0–4 Jahre).',
     canonicalUrl: `${baseUrl}/wunschzettel`,
     ogImage: `${baseUrl}/images/hero-wooden-toys.jpg`,
     activePath: '/wunschzettel',
@@ -935,16 +980,14 @@ function handleImpressum(req, res) {
         ${esc(legal.name)}<br />
         ${esc(legal.street)}, ${esc(legal.city)}
       </p>
-      <h2>Hinweis zu Affiliate-Links &amp; Werbung</h2>
+      <h2>Hinweis zu Affiliate-Links</h2>
       <p>
-        Diese Website enthält sogenannte Affiliate-Links (mit * gekennzeichnet). Wenn du über einen solchen Link ein Produkt kaufst, erhalten wir vom jeweiligen Partner-Shop ggf. eine Provision. Für dich entsteht dadurch kein zusätzlicher Preis.
+        Diese Website enthält Partnerlinks (mit * gekennzeichnet). Wenn du über einen solchen Link etwas kaufst, erhält der Betreiber gegebenenfalls eine Provision vom Shop. Für dich ändert sich am Preis nichts.
       </p>
+      <p>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.</p>
+      <h2>Haftung</h2>
       <p>
-        Als Amazon-Partner verdienen wir an qualifizierten Verkäufen.
-      </p>
-      <h2>Haftungshinweis &amp; Urheberrecht</h2>
-      <p>
-        Die Inhalte dieser Seite wurden sorgfältig erstellt. Für Richtigkeit, Vollständigkeit, Preise und Verfügbarkeit in externen Online-Shops übernehmen wir keine Gewähr. Es gelten stets die Angaben beim jeweiligen Händler.
+        Die Inhalte wurden sorgfältig zusammengestellt. Für aktuelle Preise, Lieferzeiten und Angaben in verlinkten Shops gelten ausschließlich die Daten beim jeweiligen Anbieter.
       </p>
     </div>
   </section>`;
@@ -987,23 +1030,23 @@ function handleDatenschutz(req, res) {
       </p>
       <h2>2. Hosting &amp; Server-Logfiles</h2>
       <p>
-        Beim Aufruf dieser Website werden durch den Hosting-Anbieter technisch notwendige Server-Logdaten (z. B. IP-Adresse in gekürzter/temporärer Form, Datum und Uhrzeit des Zugriffs, Browsertyp) verarbeitet, um den sicheren Betrieb der Website zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO).
+        Beim Aufruf dieser Website werden durch den Hosting-Anbieter technisch notwendige Server-Logdaten (z. B. IP-Adresse in gekürzter Form, Zeitstempel, Browsertyp) verarbeitet, um den sicheren Betrieb zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO).
       </p>
       <h2>3. Wunschzettel-Speicherung (LocalStorage)</h2>
       <p>
-        Deine gemerkten Favoriten im Wunschzettel werden ausschließlich lokal im Speicher deines eigenen Browsers abgelegt und nicht an einen Server übertragen. Beim Teilen eines Wunschzettel-Links stehen die Produkt-IDs lediglich als Parameter in der URL.
+        Deine gemerkten Favoriten werden ausschließlich lokal in deinem eigenen Browser gespeichert und nicht an einen Server gesendet. Beim Teilen stehen die Produkt-IDs lediglich als Parameter in der URL.
       </p>
-      <h2>4. Affiliate-Programme &amp; externe Links</h2>
+      <h2>4. Partnerlinks</h2>
       <p>
-        Unsere Produktempfehlungen verlinken über Affiliate-Links (<code>/go/...</code>) auf externe Shops wie Amazon.de. Erst wenn du aktiv auf einen solchen Link klickst, verlässt du unsere Website und gelangst zum jeweiligen Anbieter. Dort können Cookies zur Zuordnung einer möglichen Provision gesetzt werden. Es gelten die Datenschutzbestimmungen des jeweiligen Ziel-Shops.
+        Produktempfehlungen verlinken über <code>/go/...</code> auf externe Shops wie Amazon.de. Erst wenn du aktiv auf einen Link klickst, verlässt du diese Website. Dort können Cookies zur Provisionszuordnung gesetzt werden; es gelten die Datenschutzhinweise des jeweiligen Shops.
       </p>
       <h2>5. Google Fonts</h2>
       <p>
-        Diese Website nutzt zur einheitlichen Darstellung Schriftarten von Google Fonts. Beim Laden der Schriftarten wird eine Verbindung zu Servern von Google aufgebaut. Alternativ können die Schriften vor dem öffentlichen Produktivbetrieb lokal eingebunden werden.
+        Diese Website nutzt Schriftarten von Google Fonts. Beim Laden wird eine Verbindung zu Servern von Google aufgebaut. Vor dem öffentlichen Produktivstart können die Schriften bei Bedarf lokal eingebunden werden.
       </p>
       <h2>6. Deine Rechte</h2>
       <p>
-        Du hast jederzeit das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung deiner personenbezogenen Daten sowie ein Beschwerderecht bei der zuständigen Datenschutz-Aufsichtsbehörde.
+        Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung deiner personenbezogenen Daten sowie ein Beschwerderecht bei der zuständigen Aufsichtsbehörde.
       </p>
     </div>
   </section>`;

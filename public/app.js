@@ -24,7 +24,8 @@
       natural: Boolean(bootstrap && bootstrap.initialFilters && bootstrap.initialFilters.natural),
       travel: Boolean(bootstrap && bootstrap.initialFilters && bootstrap.initialFilters.travel),
       longLasting: Boolean(bootstrap && bootstrap.initialFilters && bootstrap.initialFilters.longLasting),
-      q: (bootstrap && bootstrap.initialFilters && bootstrap.initialFilters.q) || ''
+      q: (bootstrap && bootstrap.initialFilters && bootstrap.initialFilters.q) || '',
+      sort: 'default'
     },
     syncUrl: Boolean(bootstrap && bootstrap.syncUrl),
     wishlist: loadWishlist(),
@@ -45,7 +46,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.wishlist));
     } catch {
-      // Ignore storage errors in private browsing
+      // Ignore storage errors
     }
   }
 
@@ -84,64 +85,86 @@
     if (f.longLasting && !item.longLasting) return false;
     if (f.q) {
       const term = f.q.toLowerCase();
-      const hay = `${item.title} ${item.subtitle} ${item.categoryBadge} ${item.whyKidsLoveIt} ${item.parentRealityCheck}`.toLowerCase();
+      const hay = `${item.title} ${item.subtitle} ${item.categoryBadge} ${item.materialLabel || ''} ${item.whyKidsLoveIt} ${item.parentRealityCheck}`.toLowerCase();
       if (!hay.includes(term)) return false;
     }
     return true;
   }
 
-  function renderPills(item) {
-    const out = [];
-    if (item.quiet) out.push('<span class="prop-pill">Leise</span>');
-    if (item.naturalMaterial) out.push('<span class="prop-pill prop-pill--sage">Holz &amp; Natur</span>');
-    if (item.travelFriendly) out.push('<span class="prop-pill prop-pill--warm">Auto &amp; Reise</span>');
-    if (item.longLasting) out.push('<span class="prop-pill">3+ Jahre</span>');
-    return out.join('');
+  function sortItems(items, sortMode) {
+    const copy = items.slice();
+    if (sortMode === 'price-asc') {
+      copy.sort((a, b) => a.priceMin - b.priceMin);
+    } else if (sortMode === 'price-desc') {
+      copy.sort((a, b) => b.priceMax - a.priceMax);
+    } else if (sortMode === 'age-asc') {
+      copy.sort((a, b) => a.ageMinMonths - b.ageMinMonths || a.priceMin - b.priceMin);
+    }
+    return copy;
   }
 
   function renderCard(item) {
     const saved = state.wishlist.includes(item.id);
     const price = `ca. ${item.priceMin}–${item.priceMax} €`;
-    const imgSrc = `${BASE_PATH}${item.image}`;
     const goHref = BASE_PATH ? `${BASE_PATH}/go/${encodeURIComponent(item.id)}/` : `/go/${encodeURIComponent(item.id)}`;
+    const flags = [];
+    if (item.naturalMaterial) flags.push('<span class="flag-tag flag-tag--sage">Holz / Natur</span>');
+    if (item.travelFriendly) flags.push('<span class="flag-tag flag-tag--warm">Reisetauglich</span>');
+    if (item.longLasting) flags.push('<span class="flag-tag">Lange nutzbar</span>');
+
     return `
     <article class="product-card" data-product-id="${esc(item.id)}">
-      <div class="product-card__media">
-        <img src="${esc(imgSrc)}" alt="${esc(item.title)}" loading="lazy" width="640" height="480" />
-        <span class="product-card__badge">${esc(item.categoryBadge)}</span>
+      <div class="product-card__top">
+        <span class="product-card__kicker">${esc(item.categoryBadge)}</span>
         <span class="product-card__age">${esc(item.ageLabel)}</span>
       </div>
-      <div class="product-card__body">
-        <div class="product-card__header">
-          <h3 class="product-card__title">${esc(item.title)}</h3>
-          <span class="product-card__price">${esc(price)}</span>
+      <div class="product-card__head">
+        <h3 class="product-card__title">${esc(item.title)}</h3>
+        <span class="product-card__price">${esc(price)}</span>
+      </div>
+      <p class="product-card__subtitle">${esc(item.subtitle)}</p>
+
+      <dl class="spec-strip">
+        <div class="spec-strip__cell">
+          <dt>Material</dt>
+          <dd>${esc(item.materialLabel || 'k. A.')}</dd>
         </div>
-        <p class="product-card__subtitle">${esc(item.subtitle)}</p>
-        <div class="product-card__pills">${renderPills(item)}</div>
-        <div class="product-card__notes">
-          <p><strong>Warum Kinder es lieben:</strong> ${esc(item.whyKidsLoveIt)}</p>
-          <p class="parent-check"><strong>Eltern-Check:</strong> ${esc(item.parentRealityCheck)}</p>
+        <div class="spec-strip__cell">
+          <dt>Geräusch</dt>
+          <dd>${esc(item.noiseLabel || 'Ruhig')}</dd>
         </div>
-        <div class="product-card__actions">
-          <a
-            href="${esc(goHref)}"
-            class="btn btn--primary"
-            target="_blank"
-            rel="sponsored nofollow noopener"
-            aria-label="${esc(item.title)} bei Amazon ansehen (Affiliate-Link)"
-          >
-            Bei Amazon ansehen*
-          </a>
-          <button
-            type="button"
-            class="btn btn--ghost js-toggle-wishlist${saved ? ' is-saved' : ''}"
-            data-id="${esc(item.id)}"
-            data-title="${esc(item.title)}"
-            aria-pressed="${saved ? 'true' : 'false'}"
-          >
-            ${saved ? '✓ Gemerkt' : '+ Merken'}
-          </button>
+        <div class="spec-strip__cell">
+          <dt>Nutzung</dt>
+          <dd>${esc(item.lifespanLabel || 'ca. 2–3 Jahre')}</dd>
         </div>
+      </dl>
+
+      <div class="product-card__notes">
+        <p><strong>Im Alltag:</strong> ${esc(item.whyKidsLoveIt)}</p>
+        <p class="parent-check"><strong>Worauf achten:</strong> ${esc(item.parentRealityCheck)}</p>
+      </div>
+
+      ${flags.length ? `<div class="product-card__flags">${flags.join('')}</div>` : ''}
+
+      <div class="product-card__actions">
+        <a
+          href="${esc(goHref)}"
+          class="btn btn--primary"
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          aria-label="${esc(item.title)} bei Amazon prüfen (Affiliate-Link)"
+        >
+          Bei Amazon prüfen*
+        </a>
+        <button
+          type="button"
+          class="btn btn--ghost js-toggle-wishlist${saved ? ' is-saved' : ''}"
+          data-id="${esc(item.id)}"
+          data-title="${esc(item.title)}"
+          aria-pressed="${saved ? 'true' : 'false'}"
+        >
+          ${saved ? '✓ Gemerkt' : '+ Merken'}
+        </button>
       </div>
     </article>`;
   }
@@ -166,7 +189,10 @@
     const grid = document.querySelector('.js-product-grid');
     if (!grid || !state.products.length) return;
 
-    const filtered = state.products.filter((item) => matchesFilters(item, state.filters));
+    const filtered = sortItems(
+      state.products.filter((item) => matchesFilters(item, state.filters)),
+      state.filters.sort
+    );
     grid.innerHTML = filtered.map(renderCard).join('');
 
     const countEl = document.querySelector('.js-results-count');
@@ -175,7 +201,6 @@
     const emptyEl = document.querySelector('.js-empty-state');
     if (emptyEl) emptyEl.hidden = filtered.length > 0;
 
-    // Update milestone box
     const milestone = state.ageMilestones[state.filters.age] || state.ageMilestones.all;
     if (milestone) {
       const mLabel = document.querySelector('.js-milestone-label');
@@ -186,7 +211,6 @@
       if (mText) mText.textContent = milestone.text;
     }
 
-    // Update chip + select states
     document.querySelectorAll('.js-age-chip').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.value === state.filters.age);
     });
@@ -231,7 +255,7 @@
     if (listEl) {
       if (state.wishlist.length === 0) {
         listEl.innerHTML =
-          '<div class="wishlist-empty">Noch nichts gemerkt. Klicke bei einem Spielzeug auf „+ Merken“, um deinen Familien-Wunschzettel zu füllen.</div>';
+          '<div class="wishlist-empty">Noch nichts gemerkt. Klicke bei einem Tipp auf „+ Merken“, um eine Liste für die Familie zusammenzustellen.</div>';
       } else {
         const items = state.wishlist
           .map((id) => state.products.find((p) => p.id === id))
@@ -257,7 +281,7 @@
 
     const waBtn = document.querySelector('.js-whatsapp-wishlist');
     if (waBtn) {
-      const label = state.childName ? `Hier ist unser Wunschzettel (${state.childName}):` : 'Hier ist unser kleiner Spielzeug-Wunschzettel:';
+      const label = state.childName ? `Hier ist unser Wunschzettel (${state.childName}):` : 'Hier ist unser Wunschzettel:';
       const msg = `${label}\n${shareUrl}`;
       waBtn.setAttribute('href', `https://wa.me/?text=${encodeURIComponent(msg)}`);
     }
@@ -288,12 +312,12 @@
       await navigator.clipboard.writeText(text);
       if (triggerBtn) {
         const original = triggerBtn.textContent;
-        triggerBtn.textContent = '✓ Link kopiert!';
+        triggerBtn.textContent = '✓ Kopiert';
         window.setTimeout(() => {
           triggerBtn.textContent = original;
         }, 2000);
       }
-      showFeedback('Link wurde in die Zwischenablage kopiert.');
+      showFeedback('Link wurde kopiert.');
     } catch {
       window.prompt('Diesen Link kopieren:', text);
     }
@@ -308,10 +332,12 @@
       natural: false,
       travel: false,
       longLasting: false,
-      q: ''
+      q: '',
+      sort: 'default'
     };
     const budgetEl = document.getElementById('filter-budget');
     const occasionEl = document.getElementById('filter-occasion');
+    const sortEl = document.getElementById('filter-sort');
     const searchEl = document.getElementById('filter-search');
     const quietEl = document.getElementById('filter-quiet');
     const naturalEl = document.getElementById('filter-natural');
@@ -319,6 +345,7 @@
     const longEl = document.getElementById('filter-long');
     if (budgetEl) budgetEl.value = 'all';
     if (occasionEl) occasionEl.value = 'all';
+    if (sortEl) sortEl.value = 'default';
     if (searchEl) searchEl.value = '';
     if (quietEl) quietEl.checked = false;
     if (naturalEl) naturalEl.checked = false;
@@ -328,7 +355,6 @@
   }
 
   function wireEvents() {
-    // Mobile menu
     const menuBtn = document.querySelector('.js-menu-toggle');
     const mobileNav = document.querySelector('.js-mobile-nav');
     if (menuBtn && mobileNav) {
@@ -339,7 +365,6 @@
       });
     }
 
-    // Age chips
     document.querySelectorAll('.js-age-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filters.age = btn.dataset.value || 'all';
@@ -347,7 +372,6 @@
       });
     });
 
-    // Mobile age dropdown
     const ageSelect = document.getElementById('filter-age');
     if (ageSelect) {
       ageSelect.addEventListener('change', () => {
@@ -356,7 +380,6 @@
       });
     }
 
-    // Other controls
     const budgetEl = document.getElementById('filter-budget');
     if (budgetEl) {
       budgetEl.addEventListener('change', () => {
@@ -368,6 +391,13 @@
     if (occasionEl) {
       occasionEl.addEventListener('change', () => {
         state.filters.occasion = occasionEl.value;
+        renderFinder();
+      });
+    }
+    const sortEl = document.getElementById('filter-sort');
+    if (sortEl) {
+      sortEl.addEventListener('change', () => {
+        state.filters.sort = sortEl.value;
         renderFinder();
       });
     }
@@ -407,7 +437,6 @@
       });
     }
 
-    // Global delegated clicks
     document.addEventListener('click', (event) => {
       const target = event.target.closest('button, a');
       if (!target) return;
@@ -418,11 +447,8 @@
         const id = target.dataset.id;
         if (!id) return;
         const idx = state.wishlist.indexOf(id);
-        if (idx === -1) {
-          state.wishlist.push(id);
-        } else {
-          state.wishlist.splice(idx, 1);
-        }
+        if (idx === -1) state.wishlist.push(id);
+        else state.wishlist.splice(idx, 1);
         saveWishlist();
         updateWishlistUI();
       } else if (target.classList.contains('js-remove-wishlist')) {
@@ -438,7 +464,7 @@
         state.wishlist = [];
         saveWishlist();
         updateWishlistUI();
-        showFeedback('Wunschzettel geleert.');
+        showFeedback('Liste geleert.');
       } else if (target.classList.contains('js-copy-wishlist-link')) {
         copyText(buildShareableWishlistUrl(), target);
       } else if (target.classList.contains('js-copy-current-url')) {
@@ -482,7 +508,7 @@
     const copyBtn = document.querySelector('.js-copy-current-url');
 
     if (titleEl) {
-      titleEl.textContent = childName ? `Wunschzettel: ${childName}` : 'Unser Familien-Wunschzettel';
+      titleEl.textContent = childName ? `Wunschzettel: ${childName}` : 'Familien-Wunschzettel';
     }
     if (selected.length > 0) {
       pageGrid.innerHTML = selected.map(renderCard).join('');
@@ -490,7 +516,7 @@
       if (emptyEl) emptyEl.hidden = true;
       if (copyBtn) copyBtn.hidden = false;
       if (leadEl) {
-        leadEl.textContent = `Hier sind ${selected.length} sorgfältig ausgesuchte Geschenkideen. Einfach direkt ansehen* oder gemeinsam in der Familie absprechen.`;
+        leadEl.textContent = `Hier stehen ${selected.length} ausgesuchte Ideen. Einfach kurz absprechen, wer was übernimmt.`;
       }
     } else {
       pageGrid.innerHTML = '';
